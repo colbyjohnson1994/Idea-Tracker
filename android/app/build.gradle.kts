@@ -4,9 +4,29 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+// Signing: CI provides the keystore via env vars (IDEAVAULT_STORE_FILE etc.);
+// without them, release builds fall back to debug signing so local builds work.
+val storeFile = System.getenv("IDEAVAULT_STORE_FILE")
+
 android {
     namespace = "com.example.ideavault"
     compileSdk = 35
+
+    buildFeatures {
+        compose = true
+        buildConfig = true // used by the update checker for VERSION_NAME
+    }
+
+    signingConfigs {
+        if (storeFile != null) {
+            create("release") {
+                storeFile = file(storeFile)
+                storePassword = System.getenv("IDEAVAULT_STORE_PASSWORD")
+                keyAlias = System.getenv("IDEAVAULT_KEY_ALIAS")
+                keyPassword = System.getenv("IDEAVAULT_KEY_PASSWORD")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.example.ideavault"
@@ -18,6 +38,11 @@ android {
 
     buildTypes {
         release {
+            signingConfig = if (storeFile != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -33,10 +58,6 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
-    }
-
-    buildFeatures {
-        compose = true
     }
 
     // Compose compiler version is handled by Kotlin 2.x plugin; no composeOptions needed.

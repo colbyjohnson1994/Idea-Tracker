@@ -14,7 +14,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.ideavault.data.Idea
 import com.example.ideavault.data.IdeaRepository
+import com.example.ideavault.data.UpdateChecker
+import kotlinx.coroutines.launch
 
 /**
  * Main list screen. Two tabs: Open / Closed.
@@ -50,6 +56,16 @@ fun IdeasScreen(navController: NavController) {
     var tab by remember { mutableIntStateOf(0) } // 0 = Open, 1 = Closed
     var ideas by remember { mutableStateOf<List<Idea>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+
+    // Update check: runs once when the screen first appears. Failures are
+    // silent — a broken update check must never block the idea list.
+    val checker = remember { UpdateChecker() }
+    var updateInfo by remember { mutableStateOf<UpdateChecker.UpdateInfo?>(null) }
+    var updateError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(checker) {
+        updateInfo = checker.checkForUpdate()
+    }
 
     // Refetch whenever the tab changes.
     LaunchedEffect(tab, client) {
@@ -124,6 +140,45 @@ fun IdeasScreen(navController: NavController) {
                 }
             }
         }
+    }
+
+    // Update prompt (shown over the list when a newer release exists).
+    if (updateInfo != null) {
+        AlertDialog(
+            onDismissRequest = { updateInfo = null },
+            title = { Text("Update available") },
+            text = {
+                Text(
+                    if (updateError != null) {
+                        "Update failed: $updateError"
+                    } else {
+                        "IdeaVault ${updateInfo!!.version} is available. Update now?"
+                    }
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val info = updateInfo ?: return@Button
+                        scope.launch {
+                            try {
+                                updateError = null
+                                val apk = checker.downloadApk(context, info.apkDownloadUrl)
+                                checker.installApk(context, apk)
+                                updateInfo = null // installer takes over
+                            } catch (e: Exception) {
+                                updateError = e.message ?: "Download failed"
+                            }
+                        }
+                    },
+                ) {
+                    Text(if (updateError != null) "Retry" else "Update")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { updateInfo = null }) { Text("Later") }
+            },
+        )
     }
 }
 

@@ -1,0 +1,63 @@
+name: Build & Release Android APK
+
+# Pushing a tag like v1.1 builds a signed release APK and publishes a GitHub
+# Release with it. Manual runs (workflow_dispatch) build the APK as an artifact
+# without creating a release — useful for testing the pipeline.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Decode signing keystore
+        run: |
+          echo "$IDEAVAULT_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ideavault.jks"
+        env:
+          IDEAVAULT_KEYSTORE_BASE64: ${{ secrets.IDEAVAULT_KEYSTORE_BASE64 }}
+
+      - name: Build release APK (signed)
+        run: |
+          export IDEAVAULT_STORE_FILE="$RUNNER_TEMP/ideavault.jks"
+          export IDEAVAULT_STORE_PASSWORD="$IDEAVAULT_KEYSTORE_PASSWORD"
+          export IDEAVAULT_KEY_ALIAS="$IDEAVAULT_KEY_ALIAS"
+          export IDEAVAULT_KEY_PASSWORD="$IDEAVAULT_KEYSTORE_PASSWORD"
+          gradle -p android assembleRelease
+        env:
+          IDEAVAULT_KEYSTORE_PASSWORD: ${{ secrets.IDEAVAULT_KEYSTORE_PASSWORD }}
+          IDEAVAULT_KEY_ALIAS: ${{ secrets.IDEAVAULT_KEY_ALIAS }}
+
+      - name: Publish GitHub Release (tag pushes only)
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          cp android/app/build/outputs/apk/release/app-release.apk "IdeaVault-${GITHUB_REF_NAME}.apk"
+          gh release create "$GITHUB_REF_NAME" "IdeaVault-${GITHUB_REF_NAME}.apk" \
+            --title "IdeaVault v$TAG" \
+            --notes "Android release $TAG. Install: download the APK below, then open it on your phone (you may need to allow installing from this source in Android settings). The app checks for updates automatically."
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Upload APK artifact (manual runs)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: IdeaVault-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
