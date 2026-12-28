@@ -8,7 +8,10 @@ services:
     volumes:
       - ideavault-data:/data
     ports:
-      - "127.0.0.1:8090:8090"
+      # Published on all interfaces because Caddy typically runs on a separate
+      # host. Restrict at the firewall (e.g. ufw allow from <caddy-ip> to any
+      # port 8090) — the API still requires the bearer token regardless.
+      - "8090:8090"
     restart: unless-stopped
 
 volumes:
