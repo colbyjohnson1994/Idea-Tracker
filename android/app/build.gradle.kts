@@ -6,7 +6,9 @@ plugins {
 
 // Signing: CI provides the keystore via env vars (IDEAVAULT_STORE_FILE etc.);
 // without them, release builds fall back to debug signing so local builds work.
-val storeFile = System.getenv("IDEAVAULT_STORE_FILE")
+// NB: named keystorePath (not storeFile) to avoid shadowing the SigningConfig
+// property inside the create{} block.
+val keystorePath = System.getenv("IDEAVAULT_STORE_FILE")
 
 android {
     namespace = "com.example.ideavault"
@@ -18,9 +20,9 @@ android {
     }
 
     signingConfigs {
-        if (storeFile != null) {
+        if (keystorePath != null) {
             create("release") {
-                storeFile = file(storeFile)
+                storeFile = file(keystorePath)
                 storePassword = System.getenv("IDEAVAULT_STORE_PASSWORD")
                 keyAlias = System.getenv("IDEAVAULT_KEY_ALIAS")
                 keyPassword = System.getenv("IDEAVAULT_KEY_PASSWORD")
@@ -38,7 +40,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (storeFile != null) {
+            signingConfig = if (keystorePath != null) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")
