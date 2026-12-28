@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -96,11 +95,14 @@ fun RepoPicker(
                                 }
                             }
                             // Clear visual feedback that this row is the selection.
+                            // (A bold checkmark glyph; Icons.Filled.Check lives in the
+                            // heavyweight material-icons-extended package.)
                             if (isSelected) {
-                                Icon(
-                                    androidx.compose.material.icons.Icons.Filled.Check,
-                                    contentDescription = "Selected",
-                                    tint = MaterialTheme.colorScheme.primary,
+                                Text(
+                                    "✓",
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        color = MaterialTheme.colorScheme.primary
+                                    ),
                                 )
                             }
                         }
