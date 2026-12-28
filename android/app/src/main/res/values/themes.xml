@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app draws its own toolbars in Compose. Without an explicit theme,
+         Android falls back to a device default theme that includes a framework
+         ActionBar, which duplicated the app title at the top of the screen.
+         NoActionBar removes it; Compose handles dark mode + dynamic colors. -->
+    <style name="Theme.IdeaVault" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
