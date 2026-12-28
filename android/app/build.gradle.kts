@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("org.jetbrains.kotlin.plugin.compose") // required with Kotlin 2.0 when compose = true
 }
 
 // Signing: CI provides the keystore via env vars (IDEAVAULT_STORE_FILE etc.);
