@@ -76,9 +76,9 @@ fun NewIdeaScreen(navController: NavController) {
             }
             Spacer(modifier = Modifier.height(8.dp))
 
-            OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, singleLine = true)
+            OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.height(8.dp))
-            OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("Body") }, minLines = 3)
+            OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("Body") }, minLines = 3, modifier = Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.height(8.dp))
 
             when (tab) {
@@ -117,6 +117,7 @@ fun NewIdeaScreen(navController: NavController) {
                         onValueChange = { projectName = it },
                         label = { Text("Project name") },
                         singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
                         "This idea won't be linked to a repo yet. You can link it later from its detail screen.",

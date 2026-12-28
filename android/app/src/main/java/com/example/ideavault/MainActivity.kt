@@ -3,6 +3,7 @@ package com.example.ideavault
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -25,6 +26,9 @@ import com.example.ideavault.ui.SettingsScreen
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Edge-to-edge so the status bar blends with the app and the system
+        // picks icon contrast (dark icons on light bars, white on dark).
+        enableEdgeToEdge()
         setContent {
             IdeaVaultTheme {
                 AppNavigation()

@@ -55,6 +55,7 @@ fun SettingsScreen(navController: NavController) {
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
+            SectionHeader("Server")
             OutlinedTextField(
                 value = backendUrl,
                 onValueChange = { backendUrl = it },
@@ -72,6 +73,7 @@ fun SettingsScreen(navController: NavController) {
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(modifier = Modifier.height(8.dp))
+            SectionHeader("GitHub access")
             OutlinedTextField(
                 value = githubToken,
                 onValueChange = { githubToken = it },

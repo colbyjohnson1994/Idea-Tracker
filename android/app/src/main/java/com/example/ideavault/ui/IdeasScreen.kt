@@ -2,7 +2,6 @@
 
 package com.example.ideavault.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +17,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Card
 import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -128,13 +128,20 @@ fun IdeasScreen(navController: NavController) {
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text("No ideas here yet. Tap + to add one!")
+                            EmptyState(
+                                icon = Icons.Filled.Add,
+                                title = "No ideas here yet",
+                                subtitle = "Tap + to capture your first thought",
+                            )
                         }
                     } else {
                         LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
                             items(list.size) { i ->
                                 IdeaCard(list[i]) { idea ->
                                     navController.navigate("ideas/${idea.id}")
+                                }
+                                if (i < list.size - 1) {
+                                    Spacer(modifier = Modifier.height(8.dp))
                                 }
                             }
                         }
@@ -186,51 +193,50 @@ fun IdeasScreen(navController: NavController) {
 
 @Composable
 private fun IdeaCard(idea: Idea, onClick: (Idea) -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick(idea) }
-            .padding(vertical = 12.dp, horizontal = 8.dp),
-    ) {
-        Text(idea.title, style = MaterialTheme.typography.titleMedium)
-        Spacer(modifier = Modifier.height(4.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            when (idea.kind) {
-                "repo" -> AssistChip(
-                    onClick = {},
-                    label = { Text(idea.repoFullName ?: "repo", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                )
-                else -> {
-                    AssistChip(
+    // A real Material card: elevated surface, rounded corners, clear padding —
+    // the previous version was a bare clickable row with no container.
+    Card(onClick = { onClick(idea) }, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(idea.title, style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                when (idea.kind) {
+                    "repo" -> AssistChip(
                         onClick = {},
-                        label = { Text(idea.projectName ?: "project", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = { Text(idea.repoFullName ?: "repo", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
-                    Text(
-                        "not a repo yet",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    else -> {
+                        AssistChip(
+                            onClick = {},
+                            label = { Text(idea.projectName ?: "project", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        )
+                        Text(
+                            "not a repo yet",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
+                Text(
+                    if (idea.notes.size == 1) "1 note" else "${idea.notes.size} notes",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
-                "${idea.notes.size} notes",
+                idea.body,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                "Updated ${formatTimestamp(idea.updatedAt)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            idea.body,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            "Updated ${formatTimestamp(idea.updatedAt)}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

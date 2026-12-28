@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -99,11 +100,17 @@ fun IdeaDetailScreen(navController: NavController, ideaId: Long) {
                 else -> {
                     val current = idea!!
 
-                    // Kind line
+                    SectionHeader("About")
                     when (current.kind) {
-                        "repo" -> Text("Linked to repo: ${current.repoFullName}")
+                        "repo" -> Text(
+                            "Linked to repo: ${current.repoFullName}",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                         else -> {
-                            Text("Project: ${current.projectName ?: "unnamed"}")
+                            Text(
+                                "Project: ${current.projectName ?: "unnamed"}",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
                             current.repoFullName?.let {
                                 Text(
                                     "Now also linked to repo: $it (project name kept as history)",
@@ -121,9 +128,10 @@ fun IdeaDetailScreen(navController: NavController, ideaId: Long) {
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedTextField(value = editTitle, onValueChange = { editTitle = it }, label = { Text("Title") }, singleLine = true)
+                    SectionHeader("Edit")
+                    OutlinedTextField(value = editTitle, onValueChange = { editTitle = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(value = editBody, onValueChange = { editBody = it }, label = { Text("Body") }, minLines = 3)
+                    OutlinedTextField(value = editBody, onValueChange = { editBody = it }, label = { Text("Body") }, minLines = 3, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
                     Button(
                         onClick = {
@@ -153,19 +161,38 @@ fun IdeaDetailScreen(navController: NavController, ideaId: Long) {
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("Notes (${current.notes.size})", style = MaterialTheme.typography.titleSmall)
-                    current.notes.forEach { note ->
-                        Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                            Text(note.text)
-                            Text(
-                                formatTimestamp(note.createdAt),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                    SectionHeader("Notes (${current.notes.size})")
+                    Spacer(modifier = Modifier.height(4.dp))
+                    if (current.notes.isEmpty()) {
+                        Text(
+                            "No notes yet — add a follow-up thought below.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        // Each note gets its own tinted card so thoughts read
+                        // as distinct entries instead of a wall of text.
+                        current.notes.forEach { note ->
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                shape = MaterialTheme.shapes.small,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Text(note.text, style = MaterialTheme.typography.bodyMedium)
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        formatTimestamp(note.createdAt),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(value = noteDraft, onValueChange = { noteDraft = it }, label = { Text("Add a note") })
+                    OutlinedTextField(value = noteDraft, onValueChange = { noteDraft = it }, label = { Text("Add a note") }, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
                     Button(
                         onClick = {

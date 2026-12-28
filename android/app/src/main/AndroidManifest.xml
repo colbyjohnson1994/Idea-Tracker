@@ -10,6 +10,7 @@
     <application
         android:label="IdeaVault"
         android:theme="@style/Theme.IdeaVault"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"
         android:supportsRtl="true">
