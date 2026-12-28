@@ -2,6 +2,7 @@ package com.example.ideavault.data
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.content.FileProvider
 import com.example.ideavault.BuildConfig
 import kotlinx.serialization.SerialName
@@ -20,6 +21,10 @@ import java.util.concurrent.TimeUnit
  * The repo is public, so no token is needed for the releases API.
  */
 class UpdateChecker {
+
+    private companion object {
+        const val TAG = "IdeaVaultUpdate"
+    }
 
     @Serializable
     private data class Asset(
@@ -50,26 +55,44 @@ class UpdateChecker {
      * installed version. Network/parse failures return null (never throw —
      * an update check must not break the app).
      */
+    private suspend fun <T> io(block: () -> T): T =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { block() }
+
     suspend fun checkForUpdate(): UpdateInfo? {
+        Log.d(TAG, "update check started; installed version=${BuildConfig.VERSION_NAME}")
         return try {
-            val request = Request.Builder()
-                .url("https://api.github.com/repos/colbyjohnson1994/Idea-Tracker/releases/latest")
-                .header("User-Agent", "IdeaVault-Android")
-                .header("Accept", "application/vnd.github+json")
-                .build()
-            val response = http.newCall(request).execute()
-            response.use { r ->
-                if (!r.isSuccessful) return null
-                val release = json.decodeFromString(Release.serializer(), r.body?.string() ?: return null)
-                val apk = release.assets.firstOrNull { it.name.endsWith(".apk") } ?: return null
-                val latest = release.tag.removePrefix("v")
-                if (isNewer(latest, BuildConfig.VERSION_NAME)) {
-                    UpdateInfo(latest, apk.downloadUrl)
-                } else {
-                    null
+            // Blocking OkHttp calls must run off the main thread, or StrictMode
+            // throws NetworkOnMainThreadException (this silently broke updates
+            // until v1.2 — see bugfix commit).
+            io {
+                val request = Request.Builder()
+                    .url("https://api.github.com/repos/colbyjohnson1994/Idea-Tracker/releases/latest")
+                    .header("User-Agent", "IdeaVault-Android")
+                    .header("Accept", "application/vnd.github+json")
+                    .build()
+                val response = http.newCall(request).execute()
+                response.use { r ->
+                    val bodyText = r.body?.string()
+                    Log.d(TAG, "GitHub API responded HTTP ${r.code}")
+                    if (!r.isSuccessful || bodyText == null) {
+                        null
+                    } else {
+                        val release = json.decodeFromString(Release.serializer(), bodyText)
+                        Log.d(TAG, "latest release tag=${release.tag}, assets=${release.assets.map { it.name }}")
+                        val apk = release.assets.firstOrNull { it.name.endsWith(".apk") }
+                        if (apk == null) {
+                            null
+                        } else {
+                            val latest = release.tag.removePrefix("v")
+                            val newer = isNewer(latest, BuildConfig.VERSION_NAME)
+                            Log.d(TAG, "latest=$latest installed=${BuildConfig.VERSION_NAME} newer=$newer")
+                            if (newer) UpdateInfo(latest, apk.downloadUrl) else null
+                        }
+                    }
                 }
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w(TAG, "update check failed", e)
             null
         }
     }
@@ -77,7 +100,8 @@ class UpdateChecker {
     /**
      * Downloads the APK to the app cache. Returns the local file.
      */
-    suspend fun downloadApk(context: Context, url: String): File {
+    suspend fun downloadApk(context: Context, url: String): File = io {
+        Log.d(TAG, "downloading update from $url")
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         val file = File(dir, "ideavault-update.apk")
         if (file.exists()) file.delete()
@@ -88,7 +112,8 @@ class UpdateChecker {
             val input = r.body!!.byteStream()
             file.outputStream().use { out -> input.copyTo(out) }
         }
-        return file
+        Log.d(TAG, "download complete: ${file.length()} bytes at ${file.absolutePath}")
+        file
     }
 
     /**
@@ -98,6 +123,7 @@ class UpdateChecker {
      */
     fun installApk(context: Context, file: File) {
         val uri = FileProvider.getUriForFile(context, "com.example.ideavault.update", file)
+        Log.d(TAG, "handing APK to installer: $uri")
         val intent = Intent(Intent.ACTION_VIEW, uri)
         intent.setDataAndType(uri, "application/vnd.android.package-archive")
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
