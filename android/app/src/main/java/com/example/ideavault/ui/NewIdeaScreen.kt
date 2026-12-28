@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.example.ideavault.ui
 
 import androidx.compose.foundation.layout.Column
@@ -96,9 +98,10 @@ fun NewIdeaScreen(navController: NavController) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
-                        RepoPicker(client = client) { repo ->
-                            selectedRepo = repo.fullName
-                        }
+                        RepoPicker(
+                            client = client,
+                            onSelected = { repo -> selectedRepo = repo.fullName },
+                        )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             selectedRepo ?: "No repo selected yet.",

@@ -113,7 +113,7 @@ fun RepoPickerInDialog(
     // caller (which owns show/hide state). This wrapper exists so Detail and
     // NewIdea screens share the dialog chrome.
     androidx.compose.material3.AlertDialog(
-        onDismiss = onDismiss,
+        onDismissRequest = onDismiss,
         confirmButton = { },
         title = { Text("Pick a repository") },
         text = {

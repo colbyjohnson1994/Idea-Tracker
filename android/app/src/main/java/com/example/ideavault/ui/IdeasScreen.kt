@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.example.ideavault.ui
 
 import androidx.compose.foundation.clickable
@@ -183,11 +185,11 @@ fun IdeasScreen(navController: NavController) {
 }
 
 @Composable
-private fun IdeaCard(idea: Idea, onClick: () -> Unit) {
+private fun IdeaCard(idea: Idea, onClick: (Idea) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable { onClick(idea) }
             .padding(vertical = 12.dp, horizontal = 8.dp),
     ) {
         Text(idea.title, style = MaterialTheme.typography.titleMedium)

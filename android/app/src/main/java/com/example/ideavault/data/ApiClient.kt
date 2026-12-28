@@ -73,7 +73,7 @@ class ApiClient(
 
     // ---------- POST ----------
 
-    private fun <T> postAndDecode(path: String, payloadJson: String, serializer: kotlinx.serialization.DeserializationStrategy<T>): T = io {
+    private suspend fun <T> postAndDecode(path: String, payloadJson: String, serializer: kotlinx.serialization.DeserializationStrategy<T>): T = io {
         val req = authed(path)
             .post(payloadJson.toRequestBody(jsonMedia))
             .build()

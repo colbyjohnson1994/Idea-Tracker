@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.example.ideavault.ui
 
 import androidx.compose.foundation.layout.Column
@@ -234,7 +236,7 @@ fun IdeaDetailScreen(navController: NavController, ideaId: Long) {
     // --- Delete confirmation ---
     if (showDeleteConfirm) {
         AlertDialog(
-            onDismiss = { showDeleteConfirm = false },
+            onDismissRequest = { showDeleteConfirm = false },
             confirmButton = {
                 Button(onClick = {
                     val c = client ?: return@Button
