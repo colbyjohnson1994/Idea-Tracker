@@ -23,13 +23,19 @@ at this VM's IP before setting up Caddy, or Let's Encrypt will fail.
 ```bash
 sudo apt install -y docker.io docker-compose-v2
 cd Idea-Tracker/backend
-IDEAVAULT_TOKEN="$TOKEN" sudo docker compose up -d --build
+
+# Write the token into a .env file — compose reads it automatically, and this
+# avoids sudo's environment-stripping (a variable placed BEFORE sudo is lost):
+echo "IDEAVAULT_TOKEN=$TOKEN" | sudo tee .env
+sudo docker compose up -d --build
 sudo docker compose logs -f    # should print "IdeaVault listening on :8090"
 ```
 
-The DB persists in the `ideavault-data` volume. To restart later:
-`IDEAVAULT_TOKEN="$TOKEN" sudo docker compose up -d` (or add it to /etc/environment
-and use `sudo docker compose up -d` bare).
+The DB persists in the `ideavault-data` volume. With `.env` in place, later restarts
+are simply `sudo docker compose up -d`. If you'd rather not keep a `.env` file, you
+can pass the variable after sudo instead:
+`sudo IDEAVAULT_TOKEN="$TOKEN" docker compose up -d` — note the variable comes AFTER
+`sudo`, never before it.
 
 ## Path B: plain binary + systemd (no Docker)
 
