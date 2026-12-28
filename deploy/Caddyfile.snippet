@@ -1,0 +1,8 @@
+# Add to your Caddyfile (adjust host + upstream to match your setup).
+# Caddy gets TLS from Let's Encrypt automatically.
+
+ideavault.yourdomain.com {
+    reverse_proxy localhost:8090
+    # If the backend runs in its own container on a bridge network instead:
+    # reverse_proxy http://10.0.0.5:8090   # or the LXC container's IP
+}

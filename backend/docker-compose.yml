@@ -1,0 +1,15 @@
+services:
+  ideavault:
+    build: .
+    image: ideavault:latest
+    environment:
+      IDEAVAULT_TOKEN: ${IDEAVAULT_TOKEN:?IDEAVAULT_TOKEN must be set}
+      IDEAVAULT_DB: /data/ideavault.db
+    volumes:
+      - ideavault-data:/data
+    ports:
+      - "127.0.0.1:8090:8090"
+    restart: unless-stopped
+
+volumes:
+  ideavault-data:
