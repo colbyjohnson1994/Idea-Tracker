@@ -1,5 +1,6 @@
 package com.example.ideavault.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -36,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 fun RepoPicker(
     client: ApiClient?,
     onSelected: (Repo) -> Unit,
+    selectedFullName: String? = null,
     modifier: Modifier = Modifier,
 ) {
     var repos by remember { mutableStateOf<List<Repo>?>(null) }
@@ -69,9 +72,14 @@ fun RepoPicker(
                 LazyColumn(modifier = Modifier.height(320.dp)) {
                     items(filtered.size) { i ->
                         val repo = filtered[i]
+                        val isSelected = repo.fullName == selectedFullName
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .background(
+                                    if (isSelected) MaterialTheme.colorScheme.secondaryContainer
+                                    else androidx.compose.ui.graphics.Color.Transparent
+                                )
                                 .clickable { onSelected(repo) }
                                 .padding(vertical = 10.dp, horizontal = 4.dp),
                         ) {
@@ -87,7 +95,14 @@ fun RepoPicker(
                                     )
                                 }
                             }
-                            Spacer(modifier = Modifier.height(4.dp))
+                            // Clear visual feedback that this row is the selection.
+                            if (isSelected) {
+                                Icon(
+                                    androidx.compose.material.icons.Icons.Filled.Check,
+                                    contentDescription = "Selected",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
                     }
                 }

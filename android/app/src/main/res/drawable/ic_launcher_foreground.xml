@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 108x108 adaptive-icon foreground. Art lives in the 72x72 safe zone,
+     offset by (18,18): a lightbulb with a filament and a base bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="18">
+        <!-- Bulb: full circle, center (36,28), radius 15 -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M21,28 a15,15 0 1,1 30,0 a15,15 0 1,1 -30,0 Z" />
+        <!-- Filament: vertical line inside the bulb -->
+        <path
+            android:strokeColor="#303F9F"
+            android:strokeWidth="3"
+            android:pathData="M36,20 L36,36" />
+        <!-- Base bar under the bulb -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M30,45 h12 v6 h-12 Z" />
+    </group>
+</vector>

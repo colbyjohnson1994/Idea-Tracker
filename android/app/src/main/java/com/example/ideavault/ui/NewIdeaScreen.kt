@@ -100,13 +100,14 @@ fun NewIdeaScreen(navController: NavController) {
                     } else {
                         RepoPicker(
                             client = client,
+                            selectedFullName = selectedRepo,
                             onSelected = { repo -> selectedRepo = repo.fullName },
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            selectedRepo ?: "No repo selected yet.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            if (selectedRepo != null) "Selected repo: $selectedRepo"
+                            else "Tap a repo in the list above to select it.",
+                            style = MaterialTheme.typography.titleSmall,
                         )
                     }
                 }
